@@ -1,0 +1,11 @@
+debug.log
+notes/
+case-study.pdf
+__pycache__/
+*.pyc
+.venv/
+venv/
+.terraform/
+*.tfstate
+*.tfstate.backup
+.terraform.lock.hcl
