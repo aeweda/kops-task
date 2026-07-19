@@ -1,0 +1,202 @@
+:root {
+  --bg: #0a0714;
+  --card: #131020;
+  --card-border: rgba(255, 255, 255, 0.07);
+  --text: #ece9f4;
+  --muted: #8f8aa0;
+  --accent: #8b5cf6;
+  --accent-soft: #c4b5fd;
+  --pill-bg: rgba(139, 92, 246, 0.14);
+  --pill-border: rgba(139, 92, 246, 0.4);
+  --green: #34d399;
+  --row-line: rgba(255, 255, 255, 0.06);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* uxpeak-style ambient glow at the top of the page */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(60% 40% at 50% -10%, rgba(139, 92, 246, 0.22), transparent 70%),
+    radial-gradient(40% 30% at 85% 0%, rgba(88, 28, 135, 0.18), transparent 70%);
+  pointer-events: none;
+}
+
+main {
+  position: relative;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 5rem;
+}
+
+.page-head { margin-bottom: 2rem; }
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 0.25rem 0 0.25rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+a { color: var(--accent-soft); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 0.45rem;
+  vertical-align: 1px;
+}
+
+.pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent-soft);
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  border-radius: 999px;
+  padding: 0.22rem 0.7rem;
+  white-space: nowrap;
+}
+
+.pill.green {
+  color: var(--green);
+  background: rgba(52, 211, 153, 0.1);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.muted { color: var(--muted); font-size: 0.9rem; }
+
+.flash {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0.8rem 1.1rem;
+  background: rgba(244, 114, 94, 0.08);
+  border: 1px solid rgba(244, 114, 94, 0.35);
+  border-radius: 12px;
+  color: #fda492;
+  font-size: 0.9rem;
+}
+
+.upload-form {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.file-label {
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 0.55rem 1.1rem;
+  transition: background 0.15s;
+}
+
+.file-label:hover { background: rgba(255, 255, 255, 0.09); }
+
+.file-name { color: var(--muted); font-size: 0.88rem; }
+
+.btn {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(180deg, #9b6cff, #7c3aed);
+  border: 0;
+  border-radius: 12px;
+  padding: 0.6rem 1.25rem;
+  box-shadow: 0 0 22px rgba(139, 92, 246, 0.35);
+  transition: filter 0.15s, transform 0.05s;
+}
+
+.btn:hover { filter: brightness(1.1); }
+.btn:active { transform: translateY(1px); }
+
+.table-wrap {
+  margin-top: 1rem;
+  max-height: 26rem;
+  overflow: auto;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: #191527;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 0.6rem 0.9rem;
+}
+
+td {
+  padding: 0.55rem 0.9rem;
+  border-top: 1px solid var(--row-line);
+}
+
+tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+
+.empty-state {
+  margin: 1rem 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

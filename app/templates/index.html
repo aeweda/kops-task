@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSV Processor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <header class="page-head">
+      <h1>CSV Processor</h1>
+      <span class="pill green">storage: {{ storage }}</span>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="flash">
+          {% for m in messages %}<li>{{ m }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <section class="card">
+      <p class="eyebrow">Upload</p>
+      <h2>Process a CSV file</h2>
+      <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" class="upload-form">
+        <input type="file" id="file" name="file" accept=".csv" required hidden>
+        <label class="file-label" for="file">Choose file</label>
+        <span class="file-name" id="file-name">No file selected</span>
+        <button type="submit" class="btn">Upload &amp; process</button>
+      </form>
+    </section>
+
+    {% if rows is not none %}
+      <section class="card">
+        <p class="eyebrow">Result</p>
+        <h2>{{ filename }} <span class="pill">{{ rows|length }} rows</span></h2>
+        <p class="muted">archived as {{ stored_name }}</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="card">
+      <p class="eyebrow">History</p>
+      <h2>Previously processed files</h2>
+      {% if history %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>File</th><th>Size</th><th>Processed (UTC)</th></tr></thead>
+            <tbody>
+              {% for e in history %}
+                <tr>
+                  <td>{{ e.name }}</td>
+                  <td>{{ e.size }}</td>
+                  <td>{{ e.when.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty-state">Nothing processed yet.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>
+    const input = document.getElementById("file");
+    const label = document.getElementById("file-name");
+    input.addEventListener("change", () => {
+      label.textContent = input.files.length ? input.files[0].name : "No file selected";
+    });
+  </script>
+</body>
+</html>
