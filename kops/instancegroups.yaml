@@ -1,0 +1,130 @@
+# InstanceGroups for csv-web.k8s.local. Each IG becomes one AWS Auto
+# Scaling Group. Three flavors of worker capacity are defined below:
+# pure on-demand, pure spot, and a mixed on-demand/spot group.
+#
+# The two cloudLabels on every worker IG become AWS tags on the ASG; the
+# cluster-autoscaler discovers ASGs it is allowed to scale by filtering on
+# exactly those tags (--node-group-auto-discovery).
+---
+# ── Control plane: one IG per AZ so each etcd member is pinned to a zone ──
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: control-plane-us-east-1a
+  labels:
+    kops.k8s.io/cluster: csv-web.k8s.local
+spec:
+  role: ControlPlane
+  machineType: m5.large
+  minSize: 1
+  maxSize: 1
+  subnets:
+    - us-east-1a
+---
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: control-plane-us-east-1b
+  labels:
+    kops.k8s.io/cluster: csv-web.k8s.local
+spec:
+  role: ControlPlane
+  machineType: m5.large
+  minSize: 1
+  maxSize: 1
+  subnets:
+    - us-east-1b
+---
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: control-plane-us-east-1c
+  labels:
+    kops.k8s.io/cluster: csv-web.k8s.local
+spec:
+  role: ControlPlane
+  machineType: m5.large
+  minSize: 1
+  maxSize: 1
+  subnets:
+    - us-east-1c
+---
+# ── Workers, on-demand: reliable baseline capacity ──
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: nodes-ondemand
+  labels:
+    kops.k8s.io/cluster: csv-web.k8s.local
+spec:
+  role: Node
+  machineType: m5.large
+  minSize: 1
+  maxSize: 5
+  subnets:
+    - us-east-1a
+    - us-east-1b
+    - us-east-1c
+  cloudLabels:
+    k8s.io/cluster-autoscaler/enabled: "true"
+    k8s.io/cluster-autoscaler/csv-web.k8s.local: "owned"
+  nodeLabels:
+    lifecycle: on-demand
+---
+# ── Workers, spot: cheap, interruptible burst capacity ──
+# Presence of maxPrice makes the whole IG bid on the spot market.
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: nodes-spot
+  labels:
+    kops.k8s.io/cluster: csv-web.k8s.local
+spec:
+  role: Node
+  machineType: m5.large
+  maxPrice: "0.10"
+  minSize: 0
+  maxSize: 8
+  subnets:
+    - us-east-1a
+    - us-east-1b
+    - us-east-1c
+  cloudLabels:
+    k8s.io/cluster-autoscaler/enabled: "true"
+    k8s.io/cluster-autoscaler/csv-web.k8s.local: "owned"
+  nodeLabels:
+    lifecycle: spot
+---
+# ── Workers, mixed: 1 guaranteed on-demand instance, everything above it
+# spot, spread across 3 interchangeable instance types so a capacity crunch
+# in one type/AZ doesn't take the whole group down. ──
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: nodes-mixed
+  labels:
+    kops.k8s.io/cluster: csv-web.k8s.local
+spec:
+  role: Node
+  machineType: m5.large # primary type; also the ASG's launch-template default
+  minSize: 1
+  maxSize: 10
+  subnets:
+    - us-east-1a
+    - us-east-1b
+    - us-east-1c
+  mixedInstancesPolicy:
+    # Same vCPU/RAM shape across vendors/generations, so the scheduler and
+    # cluster-autoscaler can treat any of them as equivalent capacity.
+    instances:
+      - m5.large
+      - m5a.large
+      - m6i.large
+    onDemandBase: 1
+    onDemandAboveBase: 0
+    spotAllocationStrategy: capacity-optimized
+  cloudLabels:
+    k8s.io/cluster-autoscaler/enabled: "true"
+    k8s.io/cluster-autoscaler/csv-web.k8s.local: "owned"
+  nodeLabels:
+    lifecycle: mixed

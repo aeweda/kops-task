@@ -1,0 +1,22 @@
+# Alternative to the kops-native `spec.clusterAutoscaler` addon enabled in
+# cluster.yaml: install the cluster-autoscaler with its official Helm chart.
+# Provided to make the auto-discovery wiring explicit.
+#
+#   helm repo add autoscaler https://kubernetes.github.io/autoscaler
+#   helm install cluster-autoscaler autoscaler/cluster-autoscaler \
+#     -n kube-system -f kops/cluster-autoscaler-values.yaml
+#
+# autoDiscovery.clusterName expands to the ASG tag filter:
+#   --node-group-auto-discovery=asg:tag=k8s.io/cluster-autoscaler/enabled,
+#                                       k8s.io/cluster-autoscaler/csv-web.k8s.local
+# i.e. exactly the cloudLabels set on the worker InstanceGroups.
+autoDiscovery:
+  clusterName: csv-web.k8s.local
+awsRegion: us-east-1
+cloudProvider: aws
+extraArgs:
+  expander: least-waste
+  balance-similar-node-groups: true
+  scale-down-utilization-threshold: "0.5"
+rbac:
+  create: true

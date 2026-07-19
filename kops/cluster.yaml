@@ -1,0 +1,80 @@
+# kops Cluster spec — HAND-WRITTEN AND UNVALIDATED BY DESIGN.
+# No AWS account is in scope for this exercise; with one, the apply flow is:
+#   kops create -f kops/cluster.yaml
+#   kops create -f kops/instancegroups.yaml
+#   kops update cluster csv-web.k8s.local          # dry-run preview (like `terraform plan`)
+#   kops update cluster csv-web.k8s.local --yes    # apply
+#   kops validate cluster --wait 10m               # health-check the running cluster
+apiVersion: kops.k8s.io/v1alpha2
+kind: Cluster
+metadata:
+  # .k8s.local suffix = gossip-based discovery; no Route53 hosted zone needed.
+  name: csv-web.k8s.local
+spec:
+  cloudProvider: aws
+  # kops keeps cluster desired state here (the "state store").
+  configBase: s3://csv-web-kops-state/csv-web.k8s.local
+  kubernetesVersion: 1.30.4
+
+  networkCIDR: 10.0.0.0/16
+  networking:
+    calico: {}
+  # Public subnets keep the exercise lean (no NAT gateways). A hardened
+  # deployment would use private subnets for nodes + utility subnets for LBs.
+  subnets:
+    - name: us-east-1a
+      type: Public
+      zone: us-east-1a
+      cidr: 10.0.32.0/19
+    - name: us-east-1b
+      type: Public
+      zone: us-east-1b
+      cidr: 10.0.64.0/19
+    - name: us-east-1c
+      type: Public
+      zone: us-east-1c
+      cidr: 10.0.96.0/19
+
+  # Control plane is HA: one etcd member per AZ, quorum of 3.
+  etcdClusters:
+    - name: main
+      etcdMembers:
+        - name: a
+          instanceGroup: control-plane-us-east-1a
+        - name: b
+          instanceGroup: control-plane-us-east-1b
+        - name: c
+          instanceGroup: control-plane-us-east-1c
+    - name: events
+      etcdMembers:
+        - name: a
+          instanceGroup: control-plane-us-east-1a
+        - name: b
+          instanceGroup: control-plane-us-east-1b
+        - name: c
+          instanceGroup: control-plane-us-east-1c
+
+  # NLB in front of the 3 apiservers.
+  api:
+    loadBalancer:
+      class: Network
+      type: Public
+
+  iam:
+    allowContainerRegistry: true
+    legacy: false
+
+  # kops-managed cluster-autoscaler addon. It discovers which ASGs it may
+  # scale via the cloudLabels tags on the node InstanceGroups.
+  clusterAutoscaler:
+    enabled: true
+    expander: least-waste
+    balanceSimilarNodeGroups: true
+    scaleDownUtilizationThreshold: "0.5"
+    skipNodesWithLocalStorage: false
+
+  # Wide open for the exercise; restrict to office/VPN CIDRs in reality.
+  kubernetesApiAccess:
+    - 0.0.0.0/0
+  sshAccess:
+    - 0.0.0.0/0
