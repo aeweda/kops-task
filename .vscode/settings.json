@@ -1,0 +1,10 @@
+{
+  "files.associations": {
+    "helm/templates/**/*.yaml": "helm",
+    "helm/templates/**/*.tpl": "helm"
+  },
+  "yaml.schemas": {
+    "./.vscode/schemas/kops-cluster-v1alpha2.json": "kops/cluster.yaml",
+    "./.vscode/schemas/kops-instancegroup-v1alpha2.json": "kops/instancegroups.yaml"
+  }
+}
