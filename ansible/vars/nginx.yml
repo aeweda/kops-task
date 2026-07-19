@@ -1,0 +1,9 @@
+# Application config knobs, owned by Ansible. The playbook renders these
+# through templates/nginx.conf.j2 into Helm values consumed by the chart.
+nginx_listen_port: 80
+app_upstream: "127.0.0.1:8000"
+static_url_path: /static/
+static_root: /usr/share/nginx/html
+# Must be >= the Flask MAX_CONTENT_LENGTH (5 MiB); nginx's default of 1m
+# would reject larger uploads with a 413 before the app ever saw them.
+client_max_body_size: 5m

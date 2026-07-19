@@ -1,0 +1,18 @@
+# Renders the application config (nginx server block) into a Helm values
+# file. Config management only — no provisioning, no kubectl/helm calls.
+#
+#   ansible-playbook ansible/playbook.yml
+#   helm upgrade csv-web helm \
+#     -f helm/values-dev.yaml -f helm/values-nginx.yaml
+- name: Render application config into Helm values
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - vars/nginx.yml
+  tasks:
+    - name: Render nginx server config as chart values
+      ansible.builtin.template:
+        src: templates/values-nginx.yaml.j2
+        dest: "{{ playbook_dir }}/../helm/values-nginx.yaml"
+        mode: "0644"

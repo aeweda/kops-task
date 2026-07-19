@@ -1,0 +1,15 @@
+server {
+    listen {{ nginx_listen_port }};
+    client_max_body_size {{ client_max_body_size }};
+
+    location {{ static_url_path }} {
+        root {{ static_root }};
+    }
+
+    location / {
+        proxy_pass http://{{ app_upstream }};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
