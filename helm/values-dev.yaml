@@ -1,0 +1,11 @@
+# Dev / local minikube: small footprint, NodePort for `minikube service`,
+# no S3 (local fallback storage).
+service:
+  type: NodePort
+
+autoscaling:
+  minReplicas: 1
+  maxReplicas: 3
+
+app:
+  s3Bucket: ""

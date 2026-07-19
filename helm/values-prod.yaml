@@ -1,0 +1,18 @@
+# Production shape (illustrative — no live cluster in this exercise):
+# cloud LoadBalancer, higher replica floor, real S3 archival.
+service:
+  type: LoadBalancer
+
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 10
+
+app:
+  s3Bucket: soh-csv-archive # must match the bucket in terraform/
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi

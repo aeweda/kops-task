@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "csv-web.fullname" . }}
+  labels:
+    {{- include "csv-web.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "csv-web.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "csv-web.selectorLabels" . | nindent 8 }}
+      annotations:
+        # Nginx config changes don't restart pods by themselves; hashing the
+        # ConfigMap into the pod template forces a rollout when it changes.
+        checksum/nginx-config: {{ include (print $.Template.BasePath "/nginx-configmap.yaml") . | sha256sum }}
+    spec:
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      volumes:
+        - name: static-files
+          emptyDir: {}
+        - name: nginx-conf
+          configMap:
+            name: {{ include "csv-web.fullname" . }}-nginx
+      containers:
+        - name: app
+          image: "{{ .Values.app.image.repository }}:{{ .Values.app.image.tag }}"
+          imagePullPolicy: {{ .Values.app.image.pullPolicy }}
+          env:
+            - name: STATIC_PUBLISH_DIR
+              value: {{ .Values.app.staticPublishDir }}
+            {{- if .Values.app.s3Bucket }}
+            - name: S3_BUCKET
+              value: {{ .Values.app.s3Bucket }}
+            - name: S3_PREFIX
+              value: {{ .Values.app.s3Prefix }}
+            {{- end }}
+          ports:
+            - containerPort: 8000
+          volumeMounts:
+            - name: static-files
+              mountPath: {{ .Values.app.staticPublishDir }}
+          resources:
+            {{- toYaml .Values.app.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+        - name: nginx
+          image: "{{ .Values.nginx.image.repository }}:{{ .Values.nginx.image.tag }}"
+          imagePullPolicy: {{ .Values.nginx.image.pullPolicy }}
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: static-files
+              mountPath: /usr/share/nginx/html/static
+              readOnly: true
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
+          resources:
+            {{- toYaml .Values.nginx.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /static/style.css
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 5

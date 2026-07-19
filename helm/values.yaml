@@ -1,0 +1,72 @@
+# Default values. Environment files (values-dev.yaml, values-prod.yaml)
+# override the subset that differs per environment.
+
+app:
+  image:
+    repository: mraeweda/csv-web-app
+    tag: v2
+    pullPolicy: IfNotPresent
+  # Where the entrypoint publishes static assets (the shared emptyDir).
+  staticPublishDir: /shared/static
+  # Empty bucket = app archives to local disk (no AWS needed, e.g. minikube).
+  s3Bucket: ""
+  s3Prefix: uploads/
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+# Official upstream image on purpose: all nginx config is injected via the
+# ConfigMap (authored in ansible/), so a custom image would add nothing but
+# another artifact to build and patch.
+nginx:
+  image:
+    repository: nginx
+    tag: 1.27-alpine
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+  # Rendered into the ConfigMap mounted at /etc/nginx/conf.d.
+  # The Ansible playbook (ansible/) regenerates this block from its template;
+  # edit it there, not here.
+  serverConfig: |
+    server {
+        listen 80;
+
+        location /static/ {
+            root /usr/share/nginx/html;
+        }
+
+        location / {
+            proxy_pass http://127.0.0.1:8000;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        }
+    }
+
+service:
+  type: NodePort
+  port: 80
+
+# Used only when autoscaling.enabled is false; otherwise the HPA owns the
+# replica count and the Deployment template omits the field entirely.
+replicaCount: 1
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+# The app image runs as UID 10001; fsGroup lets it write to pod volumes.
+podSecurityContext:
+  fsGroup: 10001

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: csv-web
+description: CSV upload/processing web app — Flask behind an nginx sidecar sharing static assets via emptyDir
+type: application
+version: 0.2.0
+appVersion: "v2"
